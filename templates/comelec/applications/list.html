@@ -66,6 +66,7 @@
                 <div class="application-filter-body">
 
                     <form method="get" id="applicationFilters">
+                        {% if voter %}<input type="hidden" name="voter" value="{{ voter }}">{% endif %}
 
                         <div class="row g-3">
 
@@ -239,6 +240,7 @@
                 aria-live="polite"
             ></p>
             <div class="application-list-card" id="applicationResults">
+                <div class="px-3 pt-3">{% include "components/voter_tabs.html" %}</div>
 
                 <!-- HEADER -->
 
@@ -562,7 +564,7 @@
 
                                             <a
                                                 class="page-link"
-                                                href="?page={{ page_obj.previous_page_number }}{% if search %}&amp;search={{ search|urlencode }}{% endif %}{% if application_type %}&amp;application_type={{ application_type|urlencode }}{% endif %}{% if status %}&amp;status={{ status|urlencode }}{% endif %}{% if date_from %}&amp;date_from={{ date_from|urlencode }}{% endif %}{% if date_to %}&amp;date_to={{ date_to|urlencode }}{% endif %}"
+                                                href="?page={{ page_obj.previous_page_number }}{% if search %}&amp;search={{ search|urlencode }}{% endif %}{% if application_type %}&amp;application_type={{ application_type|urlencode }}{% endif %}{% if status %}&amp;status={{ status|urlencode }}{% endif %}{% if date_from %}&amp;date_from={{ date_from|urlencode }}{% endif %}{% if date_to %}&amp;date_to={{ date_to|urlencode }}{% endif %}{% if voter %}&amp;voter={{ voter }}{% endif %}"
                                             >Previous</a>
 
                                         </li>
@@ -595,7 +597,7 @@
 
                                                 <a
                                                     class="page-link"
-                                                    href="?page={{ page_number }}{% if search %}&amp;search={{ search|urlencode }}{% endif %}{% if application_type %}&amp;application_type={{ application_type|urlencode }}{% endif %}{% if status %}&amp;status={{ status|urlencode }}{% endif %}{% if date_from %}&amp;date_from={{ date_from|urlencode }}{% endif %}{% if date_to %}&amp;date_to={{ date_to|urlencode }}{% endif %}"
+                                                    href="?page={{ page_number }}{% if search %}&amp;search={{ search|urlencode }}{% endif %}{% if application_type %}&amp;application_type={{ application_type|urlencode }}{% endif %}{% if status %}&amp;status={{ status|urlencode }}{% endif %}{% if date_from %}&amp;date_from={{ date_from|urlencode }}{% endif %}{% if date_to %}&amp;date_to={{ date_to|urlencode }}{% endif %}{% if voter %}&amp;voter={{ voter }}{% endif %}"
                                                 >{{ page_number }}</a>
 
                                             </li>
@@ -612,7 +614,7 @@
 
                                             <a
                                                 class="page-link"
-                                                href="?page={{ page_obj.next_page_number }}{% if search %}&amp;search={{ search|urlencode }}{% endif %}{% if application_type %}&amp;application_type={{ application_type|urlencode }}{% endif %}{% if status %}&amp;status={{ status|urlencode }}{% endif %}{% if date_from %}&amp;date_from={{ date_from|urlencode }}{% endif %}{% if date_to %}&amp;date_to={{ date_to|urlencode }}{% endif %}"
+                                                href="?page={{ page_obj.next_page_number }}{% if search %}&amp;search={{ search|urlencode }}{% endif %}{% if application_type %}&amp;application_type={{ application_type|urlencode }}{% endif %}{% if status %}&amp;status={{ status|urlencode }}{% endif %}{% if date_from %}&amp;date_from={{ date_from|urlencode }}{% endif %}{% if date_to %}&amp;date_to={{ date_to|urlencode }}{% endif %}{% if voter %}&amp;voter={{ voter }}{% endif %}"
                                             >Next</a>
 
                                         </li>

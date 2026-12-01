@@ -488,24 +488,35 @@ def barangay_applicants(request, pk):
         selected = ""
     request_models = {"UPDATE": ApplicantUpdateRequest, "TRANSFER": ApplicantTransferRequest,
         "REACTIVATION": ApplicantReactivationRequest, "REINSTATEMENT": ApplicantReinstatementRequest}
-    tabs = []
-    filtered = records
-    for code, label in short_labels:
-        subset = records
+    from . import voter_tabs
+    voter = voter_tabs.selected(request)
+
+    def of_type(queryset, code):
         if code in request_models:
             approved_ids = request_models[code].objects.filter(status="APPROVED").values("applicant_id")
-            subset = records.filter(Q(application_type=code) | Q(pk__in=approved_ids))
-        elif code:
-            subset = records.filter(application_type=code)
+            return queryset.filter(Q(application_type=code) | Q(pk__in=approved_ids))
+        return queryset.filter(application_type=code) if code else queryset
+
+    tabs = []
+    by_voter = voter_tabs.filter_queryset(records, voter)
+    filtered = by_voter
+    for code, label in short_labels:
+        subset = of_type(by_voter, code)
         tabs.append({"code": code, "label": label, "count": subset.count()})
         if code == selected:
             filtered = subset
+    of_selected_type = of_type(records, selected)
+    sk_count = voter_tabs.filter_queryset(of_selected_type, "sk").count()
+    all_count = of_selected_type.count()
+    voter_counts = {"": all_count, "sk": sk_count, "regular": all_count - sk_count}
     return render(request, "comelec/barangay_applicants.html", {
         "barangay": barangay,
         "applicants": filtered.order_by("lastname", "firstname", "middlename", "pk"),
         "application_type_tabs": tabs, "selected_application_type": selected,
         "selected_application_label": APPLICATION_TYPE_LABELS.get(selected, ""),
         "total_verified": records.count(),
+        "voter": voter,
+        "voter_tabs": voter_tabs.tabs(request, voter_counts, voter),
     })
 
 @login_required
@@ -856,6 +867,11 @@ def admin_applications(request):
         reverse=True
     )
 
+    from . import voter_tabs
+    voter = voter_tabs.selected(request)
+    voter_counts = voter_tabs.count([item["applicant"] for item in applications])
+    applications = [item for item in applications if voter_tabs.matches(voter, item["applicant"])]
+
     # =========================================================
     # PAGINATION
     # =========================================================
@@ -884,6 +900,8 @@ def admin_applications(request):
         "status": status,
         "date_from": date_from,
         "date_to": date_to,
+        "voter": voter,
+        "voter_tabs": voter_tabs.tabs(request, voter_counts, voter),
     }
 
     return render(
@@ -2608,9 +2626,14 @@ def admin_applicants(request):
             if not application_type or item['filter_type'] == application_type:
                 rows.append(dict(item, applicant=record))
     rows.sort(key=lambda item: (item['submitted_at'], item['id']), reverse=True)
+    from . import voter_tabs
+    voter = voter_tabs.selected(request)
+    voter_counts = voter_tabs.count([row['applicant'] for row in rows])
+    rows = [row for row in rows if voter_tabs.matches(voter, row['applicant'])]
     page_obj = Paginator(rows, 10).get_page(request.GET.get('page'))
     return render(request, 'comelec/applicants/list.html', {
         'history_rows': page_obj, 'page_obj': page_obj,
+        'voter': voter, 'voter_tabs': voter_tabs.tabs(request, voter_counts, voter),
         'barangays': Barangay.objects.all().order_by('name'), 'search': search,
         'barangay_id': barangay_id, 'application_type': application_type,
         'application_type_choices': type_choices,

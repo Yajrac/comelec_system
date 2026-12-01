@@ -31,6 +31,7 @@
             <div class="card-body">
 
                 <form method="get" id="applicantFilters">
+                    {% if voter %}<input type="hidden" name="voter" value="{{ voter }}">{% endif %}
                     
                     <div class="row g-3 align-items-end">
 
@@ -172,6 +173,7 @@
 
             <div class="card-body p-0">
 
+                <div class="px-3 pt-3">{% include "components/voter_tabs.html" %}</div>
                 <div class="table-responsive">
 
                     {% include 'comelec/applicants/history_table.html' %}
@@ -212,7 +214,7 @@
 
                                         <a
                                             class="page-link"
-                                            href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if barangay_id %}&barangay={{ barangay_id }}{% endif %}{% if application_type %}&application_type={{ application_type|urlencode }}{% endif %}"
+                                            href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if barangay_id %}&barangay={{ barangay_id }}{% endif %}{% if application_type %}&application_type={{ application_type|urlencode }}{% endif %}{% if voter %}&voter={{ voter }}{% endif %}"
                                         >Previous</a>
 
                                     </li>
@@ -237,7 +239,7 @@
 
                                             <a
                                                 class="page-link"
-                                                href="?page={{ num }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if barangay_id %}&barangay={{ barangay_id }}{% endif %}{% if application_type %}&application_type={{ application_type|urlencode }}{% endif %}"
+                                                href="?page={{ num }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if barangay_id %}&barangay={{ barangay_id }}{% endif %}{% if application_type %}&application_type={{ application_type|urlencode }}{% endif %}{% if voter %}&voter={{ voter }}{% endif %}"
                                             >{{ num }}</a>
 
                                         </li>
@@ -252,7 +254,7 @@
 
                                         <a
                                             class="page-link"
-                                            href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if barangay_id %}&barangay={{ barangay_id }}{% endif %}{% if application_type %}&application_type={{ application_type|urlencode }}{% endif %}"
+                                            href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if barangay_id %}&barangay={{ barangay_id }}{% endif %}{% if application_type %}&application_type={{ application_type|urlencode }}{% endif %}{% if voter %}&voter={{ voter }}{% endif %}"
                                         >Next</a>
 
                                     </li>
