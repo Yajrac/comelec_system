@@ -1,0 +1,27 @@
+{% load static %}{% comment %}Deactivate a voter registration: reason, notes and typed "DEACTIVATE". Forms: data-deactivate-voter.{% endcomment %}
+<link rel="stylesheet" href="{% static 'css/delete-application-dialog.css' %}">
+<dialog id="deactivateVoterDialog" class="admin-action-dialog delete-application-dialog" data-kind="delete" aria-labelledby="deactivateVoterTitle" aria-describedby="deactivateVoterSummary">
+    <div class="admin-action-dialog-icon" aria-hidden="true"><i class="bi bi-person-slash"></i></div>
+    <h2 id="deactivateVoterTitle" tabindex="-1">Deactivate registration?</h2>
+    <p id="deactivateVoterSummary" class="delete-application-summary"></p>
+    <label for="deactivateVoterReason" class="delete-application-label">Reason (RA 8189, Sec. 27)</label>
+    <select id="deactivateVoterReason" class="form-select mb-3">
+        <option value="">Choose the reason</option>
+        {% for code, label in deactivation_reasons %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+    </select>
+    <label for="deactivateVoterNotes" class="delete-application-label">Notes (optional)</label>
+    <textarea id="deactivateVoterNotes" class="form-control mb-3" rows="2" maxlength="500" placeholder="For example: did not vote in the 2025 and 2028 elections"></textarea>
+    <div class="delete-application-warning" role="note">
+        <strong>The voter can no longer vote until reactivated.</strong>
+        <ul><li>The applicant receives an SMS about the deactivation.</li>
+            <li>An approved Application for Reactivation makes the registration active again.</li></ul>
+    </div>
+    <label for="deactivateVoterConfirm" class="delete-application-label">Type <strong>DEACTIVATE</strong> to confirm</label>
+    <input id="deactivateVoterConfirm" class="form-control delete-application-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="delete-application-hint">Capital letters, exactly as shown.</p>
+    <div class="admin-action-dialog-buttons">
+        <button type="button" id="deactivateVoterCancel">Cancel</button>
+        <button type="button" id="deactivateVoterSubmit" class="delete-application-submit" disabled>Deactivate</button>
+    </div>
+</dialog>
+<script src="{% static 'js/deactivate-dialog.js' %}" defer></script>

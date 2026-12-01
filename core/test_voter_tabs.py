@@ -39,7 +39,7 @@ class VoterTabTests(TestCase):
         url = reverse('admin-applications')
         response = self.client.get(url)
         self.assertEqual(self.counts(response), {'': 4, 'regular': 2, 'sk': 2})  # SK: registration + transfer
-        self.assertContains(response, 'class="voter-tabs"')
+        self.assertContains(response, 'class="voter-switch"')
         self.assertEqual(self.names(self.client.get(url, {'voter': 'sk'}).context['page_obj']), ['Youth'])
         self.assertEqual(self.names(self.client.get(url, {'voter': 'regular'}).context['page_obj']), ['Adult', 'Senior'])
 

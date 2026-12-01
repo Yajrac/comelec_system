@@ -66,8 +66,11 @@ def registration_status(applicant):
         rows.append((applicant.registration_label, "Disapproved - please visit the office", "disapproved"))
         return rows, "Please visit the Pio Duran Registration Office for details."
     if not applicant.is_active:
-        rows.append(("Registration", "On hold", "disapproved"))
-        return rows, "Please visit the Pio Duran Registration Office."
+        record = applicant.current_deactivation
+        rows.append(("Registration", "Deactivated", "disapproved"))
+        reason = f" Reason: {record.get_reason_display()}." if record else ""
+        return rows, (f"Your registration is deactivated.{reason} File an Application for Reactivation "
+                      "or visit the Pio Duran Registration Office.")
     label, tone = REQUEST_STATUS.get(applicant.status, (applicant.get_status_display(), "pending"))
     rows.append((applicant.registration_label, label, tone))
     if applicant.status != "APPROVED":

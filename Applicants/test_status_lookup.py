@@ -73,7 +73,7 @@ class StatusLookupTests(TestCase):
         self.assertIn('Disapproved', lookup(self.ref)['rows'][0]['status'])
         self.applicant.status = 'APPROVED'
         self.applicant.save()
-        self.assertEqual(lookup(self.ref)['rows'][0]['status'], 'On hold')
+        self.assertEqual(lookup(self.ref)['rows'][0]['status'], 'Deactivated')
 
     def test_requests_are_listed_newest_first(self):
         ApplicantTransferRequest.objects.create(applicant=self.applicant, new_brgy=self.brgy, status='PENDING')

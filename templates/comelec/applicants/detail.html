@@ -22,6 +22,17 @@
 
     <div class="container-fluid px-0">
 
+        {% if not applicant.is_active %}{% with record=applicant.current_deactivation %}
+        <div class="alert alert-secondary d-flex gap-3 align-items-start" role="status">
+            <i class="bi bi-person-slash fs-4" aria-hidden="true"></i>
+            <div>
+                <strong>Deactivated registration.</strong>
+                {% if record %}{{ record.get_reason_display }}. Deactivated {{ record.created_at|date:"M d, Y g:i A" }} by {{ record.officer.get_username|default:"an officer" }}.{% if record.notes %}<br><small>Notes: {{ record.notes }}</small>{% endif %}{% endif %}
+                <br><small>An approved Application for Reactivation makes this registration active again.</small>
+            </div>
+        </div>
+        {% endwith %}{% endif %}
+
         <!-- =========================================================
          TOP ACTIONS
     ========================================================== -->
@@ -44,6 +55,16 @@
                     </i>
                     Print Slip
                 </a>
+
+                {% if applicant.is_active %}
+                <form method="post" action="{% url 'admin-deactivate-applicant' applicant.id %}" data-deactivate-voter data-applicant="{{ applicant }}">
+                    {% csrf_token %}
+                    <input type="hidden" name="reason" value=""><input type="hidden" name="notes" value="">
+                    <input type="hidden" name="confirm_text" value="">
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-person-slash me-1" aria-hidden="true"></i>Deactivate</button>
+                </form>
+                {% endif %}
 
                 <form
                     method="post"
@@ -702,4 +723,5 @@
         </div>
     </section>
     {% include "components/delete_application_dialog.html" %}
+    {% include "components/deactivate_dialog.html" %}
 {% endblock %}

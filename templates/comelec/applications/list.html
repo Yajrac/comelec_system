@@ -240,7 +240,6 @@
                 aria-live="polite"
             ></p>
             <div class="application-list-card" id="applicationResults">
-                <div class="px-3 pt-3">{% include "components/voter_tabs.html" %}</div>
 
                 <!-- HEADER -->
 
@@ -262,9 +261,12 @@
 
                         </div>
 
-                        <a href="{{ request.get_full_path }}" id="applicationRefresh" class="application-refresh-button">
-                            <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Refresh
-                        </a>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            {% include "components/voter_tabs.html" %}
+                            <a href="{{ request.get_full_path }}" id="applicationRefresh" class="application-refresh-button">
+                                <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Refresh
+                            </a>
+                        </div>
                     </div>
 
                 </div>

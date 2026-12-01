@@ -18,7 +18,7 @@ from pathlib import Path
 from datetime import timedelta, datetime
 from django.conf import settings
 from django.shortcuts import render, redirect, get_object_or_404
-from Applicants.models import Barangay
+from Applicants.models import Barangay, VoterDeactivation
 from django.contrib.auth import authenticate, login, logout
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
@@ -1054,11 +1054,15 @@ def admin_application_reinstatement_detail(request, application_id):
 
 def approve_applicant_for_biometrics(applicant, notification_title, notification_message, restart_for=None):
 
+    was_deactivated = not applicant.is_active
     applicant.status = "APPROVED"
     applicant.is_active = True
     applicant.verification_status = "BIOMETRICS_PENDING"
 
     applicant.save()
+    if was_deactivated:
+        from .deactivation import close_deactivation
+        close_deactivation(applicant)
 
     if restart_for:
         # Approved service request: archive the previous capture and require a new one.
@@ -2563,10 +2567,14 @@ def admin_applicants(request):
         Q(reactivation_requests__status="APPROVED") |
         Q(reinstatement_requests__status="APPROVED")
     )
+    standing = request.GET.get("standing", "").strip().lower()
+    if standing not in {"deactivated", "all"}:
+        standing = ""
+    standing_filter = {"": {"is_active": True}, "deactivated": {"is_active": False}, "all": {}}[standing]
     applicants = Applicant.objects.filter(
         verified | reverifying,
         status="APPROVED",
-        is_active=True,
+        **standing_filter,
     ).distinct().select_related(
         "brgy",
         "biometric"
@@ -2632,7 +2640,8 @@ def admin_applicants(request):
     rows = [row for row in rows if voter_tabs.matches(voter, row['applicant'])]
     page_obj = Paginator(rows, 10).get_page(request.GET.get('page'))
     return render(request, 'comelec/applicants/list.html', {
-        'history_rows': page_obj, 'page_obj': page_obj,
+        'history_rows': page_obj, 'page_obj': page_obj, 'standing': standing,
+        'deactivation_reasons': VoterDeactivation.REASONS,
         'voter': voter, 'voter_tabs': voter_tabs.tabs(request, voter_counts, voter),
         'barangays': Barangay.objects.all().order_by('name'), 'search': search,
         'barangay_id': barangay_id, 'application_type': application_type,
@@ -2686,23 +2695,8 @@ def admin_applicant_detail(request, applicant_id):
             "previous_biometrics": previous_biometrics,
             "receipts": receipts,
             "signature_slots": [{"slot": slot, "field": getattr(biometric, field) if biometric_file_exists(getattr(biometric, field)) else None} for slot, field in SIGNATURE_FIELDS.items()],
+            "deactivation_reasons": VoterDeactivation.REASONS,
         }
-    )
-
-
-
-    applicant = get_object_or_404(
-        Applicant,
-        id=applicant_id
-    )
-
-    applicant.is_active = False
-    applicant.save(
-        update_fields=["is_active"]
-    )
-
-    return redirect(
-        "admin-applicants"
     )
 
 
@@ -3120,6 +3114,7 @@ def admin_reports(request):
             "reinstatement": reinstatement_count,
             "total": total,
             "verified": verified,
+            "deactivated": Applicant.objects.filter(brgy=barangay, is_active=False).count(),
         })
 
     # =========================================================
@@ -3177,7 +3172,8 @@ def admin_reports(request):
         elif request.GET["table"] == "barangays":
             title, records = "Municipal Report", barangay_report
             columns = [("name", "Barangay"), ("new", "New"), ("sk", "SK"), ("update", "Update"), ("transfer", "Transfer"),
-                ("reactivation", "Reactivation"), ("reinstatement", "Reinstatement"), ("total", "Total"), ("verified", "Verified")]
+                ("reactivation", "Reactivation"), ("reinstatement", "Reinstatement"), ("total", "Total"), ("verified", "Verified"),
+                ("deactivated", "Deactivated")]
         elif request.GET["table"] == "trends":
             title, records, columns = "Registration Trends", report_analytics["trends"], TREND_COLUMNS
         else:

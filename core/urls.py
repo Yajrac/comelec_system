@@ -3,6 +3,7 @@ from . import views
 from .receipts import acknowledgment_receipt, save_receipt_settings
 from .signature_pairing import create_pairing, claim_pairing, paired_request
 from .walk_in import walk_in
+from .deactivation import deactivate_applicant
 from .admin_security import change_admin_password, password_requirements
 
 urlpatterns = [
@@ -104,6 +105,11 @@ urlpatterns = [
         "admin-applicants/<int:applicant_id>/",
         views.admin_applicant_detail,
         name="admin-applicant-detail"
+    ),
+    path(
+        "admin-applicants/<int:applicant_id>/deactivate/",
+        deactivate_applicant,
+        name="admin-deactivate-applicant"
     ),
 
     path(

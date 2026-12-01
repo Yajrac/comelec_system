@@ -38,7 +38,7 @@
     }
   }
   results.addEventListener('click', event => {
-    const link = event.target.closest('.barangay-type-tab');
+    const link = event.target.closest('.barangay-type-tab, .voter-tab');
     if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (link.href === window.location.href && !controller) return;

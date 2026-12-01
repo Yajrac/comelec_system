@@ -9,11 +9,20 @@
             <td>{{ item.label }}</td>
             <td class="text-nowrap">{{ item.submitted_at|date:"M d, Y" }}</td>
             <td><span class="badge text-nowrap {% if item.status == 'APPROVED' %}bg-success{% elif item.status == 'DISAPPROVED' %}bg-danger{% elif item.status == 'REVIEW' %}bg-info text-dark{% else %}bg-warning text-dark{% endif %}">{{ item.status_label }}</span></td>
-            <td>{% if item.applicant.verification_status == 'VERIFIED' %}<span class="badge bg-success text-nowrap"><i class="bi bi-patch-check-fill me-1" aria-hidden="true"></i>Verified</span>{% else %}<span class="badge bg-warning text-dark text-nowrap"><i class="bi bi-fingerprint me-1" aria-hidden="true"></i>Biometrics Pending</span>{% endif %}</td>
+            <td>{% if not item.applicant.is_active %}<span class="badge bg-secondary text-nowrap"><i class="bi bi-person-slash me-1" aria-hidden="true"></i>Deactivated</span>{% elif item.applicant.verification_status == 'VERIFIED' %}<span class="badge bg-success text-nowrap"><i class="bi bi-patch-check-fill me-1" aria-hidden="true"></i>Verified</span>{% else %}<span class="badge bg-warning text-dark text-nowrap"><i class="bi bi-fingerprint me-1" aria-hidden="true"></i>Biometrics Pending</span>{% endif %}</td>
             <td class="text-end">
                 <div class="d-flex justify-content-end gap-2">
                     {% if item.applicant.verification_status != 'VERIFIED' %}<a class="btn btn-sm admin-icon-action" href="{% url 'admin-applicant-biometric' item.applicant.id %}" title="Capture new biometrics" aria-label="Capture new biometrics for {{ item.applicant }}"><i class="bi bi-fingerprint" aria-hidden="true"></i></a>{% endif %}
                     <a class="btn btn-sm admin-icon-action" href="{% url 'admin-applicant-detail' item.applicant.id %}?highlight={{ item.key|urlencode }}#application-history" title="View applicant" aria-label="View {{ item.applicant }}, {{ item.label }}"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                    {% if item.applicant.is_active %}
+                    <form method="post" action="{% url 'admin-deactivate-applicant' item.applicant.id %}" data-deactivate-voter data-applicant="{{ item.applicant }}">
+                        {% csrf_token %}
+                        <input type="hidden" name="reason" value=""><input type="hidden" name="notes" value="">
+                        <input type="hidden" name="confirm_text" value="">
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="btn btn-sm admin-icon-action" title="Deactivate registration" aria-label="Deactivate the registration of {{ item.applicant }}"><i class="bi bi-person-slash" aria-hidden="true"></i></button>
+                    </form>
+                    {% endif %}
                     <form method="post" action="{% url 'delete-application' item.type|lower item.id %}" data-delete-application
                           data-applicant="{{ item.applicant }}" data-type-label="{{ item.label }}" data-status="{{ item.status_label }}"
                           data-whole-applicant="{% if item.type == 'NEW' %}true{% else %}false{% endif %}">

@@ -225,6 +225,13 @@ class Applicant(ProfileDetails):
         return self.submitted_at or timezone.make_aware(datetime.combine(self.date_joined, time.min))
 
     @property
+    def current_deactivation(self):
+        """The open deactivation record when this registration is deactivated, else None."""
+        if self.is_active:
+            return None
+        return self.deactivations.filter(reactivated_at__isnull=True).select_related("officer").first()
+
+    @property
     def is_sk(self):
         """New registration of someone 15-17 on election day (becomes regular at 18 by itself)."""
         from .eligibility import is_sk
@@ -880,6 +887,29 @@ class FaceMatch(models.Model):
         """Percent shown to officers (100 = identical face), or None when nothing was compared."""
         distance = (self.ai_result or {}).get("distance")
         return None if distance is None else max(0, min(100, round((1 - distance) * 100)))
+
+
+class VoterDeactivation(models.Model):
+    """An officer deactivated this registration (RA 8189, Sec. 27); reactivated_at is set when it is active again."""
+    REASONS = [
+        ("FAILED_TO_VOTE", "Did not vote in two successive preceding regular elections"),
+        ("SENTENCED", "Sentenced by final judgment to imprisonment of not less than one year"),
+        ("DISLOYALTY", "Convicted by final judgment of a crime involving disloyalty to the government"),
+        ("INSANE", "Declared insane or incompetent by competent authority"),
+        ("CITIZENSHIP", "Lost Filipino citizenship"),
+        ("EXCLUDED", "Excluded by court order"),
+        ("OTHER", "Other (see notes)"),
+    ]
+    applicant = models.ForeignKey(Applicant, on_delete=models.CASCADE, related_name="deactivations")
+    reason = models.CharField(max_length=20, choices=REASONS)
+    notes = models.CharField(max_length=500, blank=True)
+    officer = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    reactivated_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
 
 
 class DuplicateRegistrationNotice(models.Model):
