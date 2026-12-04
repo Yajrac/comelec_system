@@ -300,7 +300,7 @@
 
                             {% for application in page_obj %}
 
-                                <tr>
+                                <tr{% if application.is_new %} class="application-row-new"{% endif %}>
 
                                     <!-- APPLICANT -->
 
@@ -318,7 +318,7 @@
 
                                             <div>
 
-                                                <div class="applicant-name">{{ application.applicant_name }}</div>
+                                                <div class="applicant-name">{{ application.applicant_name }}{% if application.is_new %} <span class="application-new-label" title="Not opened yet">NEW</span>{% endif %}</div>
 
                                                 {% if application.applicant.email %}
 

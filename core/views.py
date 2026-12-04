@@ -641,6 +641,7 @@ def admin_applications(request):
                 "applicant": applicant,
                 "applicant_name": str(applicant),
                 "type": "NEW",
+                "is_new": applicant.viewed_at is None,
                 "has_time": applicant.submitted_at is not None,
                 "is_sk": applicant.is_sk,
                 "type_display": SK_REGISTRATION_LABEL if applicant.is_sk else APPLICATION_TYPE_LABELS["NEW"],
@@ -696,6 +697,7 @@ def admin_applications(request):
                 "applicant": application.applicant,
                 "applicant_name": str(application.applicant),
                 "type": "UPDATE",
+                "is_new": application.viewed_at is None,
                 "type_display": APPLICATION_TYPE_LABELS["UPDATE"],
                 "status": application.status,
                 "status_display": application.get_status_display(),
@@ -749,6 +751,7 @@ def admin_applications(request):
                 "applicant": application.applicant,
                 "applicant_name": str(application.applicant),
                 "type": "TRANSFER",
+                "is_new": application.viewed_at is None,
                 "type_display": APPLICATION_TYPE_LABELS["TRANSFER"],
                 "status": application.status,
                 "status_display": application.get_status_display(),
@@ -800,6 +803,7 @@ def admin_applications(request):
                 "applicant": application.applicant,
                 "applicant_name": str(application.applicant),
                 "type": "REACTIVATION",
+                "is_new": application.viewed_at is None,
                 "type_display": APPLICATION_TYPE_LABELS["REACTIVATION"],
                 "status": application.status,
                 "status_display": application.get_status_display(),
@@ -851,6 +855,7 @@ def admin_applications(request):
                 "applicant": application.applicant,
                 "applicant_name": str(application.applicant),
                 "type": "REINSTATEMENT",
+                "is_new": application.viewed_at is None,
                 "type_display": APPLICATION_TYPE_LABELS["REINSTATEMENT"],
                 "status": application.status,
                 "status_display": application.get_status_display(),
@@ -911,6 +916,14 @@ def admin_applications(request):
     )
 
 
+def mark_viewed(application):
+    """The first time an officer opens an application it stops being NEW (for every officer)."""
+    if application.viewed_at is None:
+        application.viewed_at = timezone.now()
+        type(application).objects.filter(pk=application.pk, viewed_at__isnull=True).update(
+            viewed_at=application.viewed_at)
+
+
 # =========================================================
 # NEW REGISTRATION DETAIL
 # =========================================================
@@ -926,6 +939,8 @@ def admin_application_new_detail(request, application_id):
         Applicant,
         id=application_id
     )
+
+    mark_viewed(application)
 
     return render(
         request,
@@ -957,6 +972,8 @@ def admin_application_update_detail(request, application_id):
         id=application_id
     )
 
+    mark_viewed(application)
+
     return render(
         request,
         "comelec/applications/update_detail.html",
@@ -987,6 +1004,8 @@ def admin_application_transfer_detail(request, application_id):
         id=application_id
     )
 
+    mark_viewed(application)
+
     return render(
         request,
         "comelec/applications/transfer_detail.html",
@@ -1015,6 +1034,8 @@ def admin_application_reactivation_detail(request, application_id):
         id=application_id
     )
 
+    mark_viewed(application)
+
     return render(
         request,
         "comelec/applications/reactivation_detail.html",
@@ -1042,6 +1063,8 @@ def admin_application_reinstatement_detail(request, application_id):
         ),
         id=application_id
     )
+
+    mark_viewed(application)
 
     return render(
         request,

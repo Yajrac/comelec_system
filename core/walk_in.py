@@ -60,6 +60,12 @@ def walk_in(request, service=None, record_id=None):
         match = resolve(response.url)
         success_id = match.kwargs.get(id_key)
         if success_id is not None:
+            from django.utils import timezone
+            from Applicants.models import (Applicant, ApplicantReactivationRequest, ApplicantReinstatementRequest,
+                                           ApplicantTransferRequest, ApplicantUpdateRequest)
+            model = {"new": Applicant, "update": ApplicantUpdateRequest, "transfer": ApplicantTransferRequest,
+                     "reactivation": ApplicantReactivationRequest, "reinstatement": ApplicantReinstatementRequest}[service]
+            model.objects.filter(pk=success_id, viewed_at__isnull=True).update(viewed_at=timezone.now())
             response["Location"] = reverse("admin-walk-in-success", args=[service, success_id])
         return response
     if response.get("Content-Type", "").startswith("text/html"):

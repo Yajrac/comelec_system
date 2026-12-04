@@ -14,6 +14,8 @@ class ProfileDetails(models.Model):
     photo = models.ImageField(upload_to=photo_upload_path, blank=True, validators=[validate_photo])
     is_indigenous = models.BooleanField(default=False)
     is_illiterate = models.BooleanField(default=False)
+    # When an officer first opened the application (empty = shown as NEW in the admin).
+    viewed_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         abstract = True

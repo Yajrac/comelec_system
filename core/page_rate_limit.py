@@ -11,7 +11,8 @@ class PageRateLimitMiddleware:
 
     def __call__(self, request):
         # The offline-sync connection check polls; a 429 would make queued forms look offline forever.
-        exempt = (settings.STATIC_URL, settings.MEDIA_URL, "/api/", "/comelec/api/", "/offline/connection/")
+        exempt = (settings.STATIC_URL, settings.MEDIA_URL, "/api/", "/comelec/api/", "/offline/connection/",
+                  "/comelec/notifications/")  # the sidebar badge refreshes every 30 seconds
         limit = settings.PAGE_RATE_LIMIT_REQUESTS
         if request.method not in {"GET", "HEAD"} or any(
                 prefix and request.path.startswith(prefix) for prefix in exempt) or limit <= 0:

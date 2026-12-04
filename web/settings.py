@@ -84,6 +84,7 @@ TEMPLATES = [
             'context_processors': [
                 'django.template.context_processors.request',
                 'Applicants.context_processors.election_settings',
+                'core.context_processors.pending_applications',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
             ],

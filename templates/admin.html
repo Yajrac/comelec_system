@@ -52,13 +52,13 @@
             rel="stylesheet"
             href="{% static 'css/admin-responsive.css' %}?v=minimal-white-smooth-20261031"
         >
-        <link rel="stylesheet" href="{% static 'css/admin-badges.css' %}">
+        <link rel="stylesheet" href="{% static 'css/admin-badges.css' %}?v=nav-badge-2">
         <link rel="stylesheet" href="{% static 'css/admin-actions.css' %}">
         <link rel="stylesheet" href="{% static 'css/admin-logout.css' %}">
         <link rel="stylesheet" href="{% static 'css/scrollbars.css' %}">
     </head>
 
-    <body>
+    <body{% if pending_applications is not None %} data-pending-url="{% url 'admin-pending-count' %}"{% endif %}>
 
         <!-- =========================================================
          DESKTOP SIDEBAR
@@ -119,7 +119,21 @@
                 <!-- APPLICATION MANAGEMENT -->
 
                 <a
-                    href="{% url 'admin-applicants' %}"
+                    href="{% url 'admin-applications' %}"
+                    class="admin-nav-link {% if request.resolver_match.url_name == 'admin-applications' or 'admin-application-' in request.resolver_match.url_name %}active{% endif %}"
+                >
+
+                    <span class="admin-nav-icon">
+                        <i class="bi bi-file-earmark-text">
+                        </i>
+                    </span>
+
+                    <span class="admin-nav-label">Applications</span>{% if pending_applications is not None %}<span class="admin-nav-badge" data-pending-badge title="{{ pending_applications }} new application{{ pending_applications|pluralize }}"{% if not pending_applications %} hidden{% endif %}>{% if pending_applications > 99 %}99+{% else %}{{ pending_applications }}{% endif %}<span class="visually-hidden"> new</span></span>{% endif %}
+
+                </a>
+
+                <a
+                    href=\"{% url 'admin-applicants' %}\"
                     class="admin-nav-link {% if request.resolver_match.url_name == 'admin-applicants' or request.resolver_match.url_name == 'admin-applicant-detail' %}active{% endif %}"
                 >
 
@@ -141,19 +155,6 @@
                         </i>
                     </span>
                     <span class="admin-nav-label">Walk-in Applications</span>
-                </a>
-                <a
-                    href="{% url 'admin-applications' %}"
-                    class="admin-nav-link {% if request.resolver_match.url_name == 'admin-applications' or 'admin-application-' in request.resolver_match.url_name %}active{% endif %}"
-                >
-
-                    <span class="admin-nav-icon">
-                        <i class="bi bi-file-earmark-text">
-                        </i>
-                    </span>
-
-                    <span class="admin-nav-label">Applications</span>
-
                 </a>
 
                 <!-- MASTER DATA -->
@@ -360,7 +361,21 @@
                     <!-- APPLICATION MANAGEMENT -->
 
                     <a
-                        href="{% url 'admin-applicants' %}"
+                        href="{% url 'admin-applications' %}"
+                        class="admin-nav-link {% if request.resolver_match.url_name == 'admin-applications' or 'admin-application-' in request.resolver_match.url_name %}active{% endif %}"
+                    >
+
+                        <span class="admin-nav-icon">
+                            <i class="bi bi-file-earmark-text">
+                            </i>
+                        </span>
+
+                        <span class="admin-nav-label">Applications</span>{% if pending_applications is not None %}<span class="admin-nav-badge" data-pending-badge title="{{ pending_applications }} new application{{ pending_applications|pluralize }}"{% if not pending_applications %} hidden{% endif %}>{% if pending_applications > 99 %}99+{% else %}{{ pending_applications }}{% endif %}<span class="visually-hidden"> new</span></span>{% endif %}
+
+                    </a>
+
+                    <a
+                        href=\"{% url 'admin-applicants' %}\"
                         class="admin-nav-link {% if request.resolver_match.url_name == 'admin-applicants' or request.resolver_match.url_name == 'admin-applicant-detail' %}active{% endif %}"
                     >
 
@@ -382,19 +397,6 @@
                             </i>
                         </span>
                         <span class="admin-nav-label">Walk-in Applications</span>
-                    </a>
-                    <a
-                        href="{% url 'admin-applications' %}"
-                        class="admin-nav-link {% if request.resolver_match.url_name == 'admin-applications' or 'admin-application-' in request.resolver_match.url_name %}active{% endif %}"
-                    >
-
-                        <span class="admin-nav-icon">
-                            <i class="bi bi-file-earmark-text">
-                            </i>
-                        </span>
-
-                        <span class="admin-nav-label">Applications</span>
-
                     </a>
 
                     <!-- MASTER DATA -->
@@ -551,5 +553,6 @@
         {% include "components/admin_action_dialog.html" %}
         <script src="{% static 'js/admin-action-dialog.js' %}" defer></script>
         <script src="{% static 'js/template-actions.js' %}" defer></script>
+        {% if pending_applications is not None %}<script src="{% static 'js/pending-badge.js' %}" defer></script>{% endif %}
     </body>
 </html>
