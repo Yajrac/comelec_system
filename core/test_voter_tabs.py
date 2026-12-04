@@ -1,5 +1,6 @@
 """All / Regular / SK tabs on the Applications, Applicants and Barangay applicants pages."""
 from datetime import date
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
@@ -8,6 +9,7 @@ from django.urls import reverse
 from Applicants.models import Applicant, ApplicantBiometric, ApplicantTransferRequest, Barangay
 
 
+@patch('Applicants.eligibility.today', new=lambda: date(2028, 5, 8))  # SK = age today (fixed for tests)
 @override_settings(VOTER_ELECTION_DATE="2028-05-08", PAGE_RATE_LIMIT_REQUESTS=0,
                    STORAGES={'default': {'BACKEND': 'django.core.files.storage.InMemoryStorage'},
                              'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}})
@@ -15,7 +17,7 @@ class VoterTabTests(TestCase):
     def setUp(self):
         self.client.force_login(get_user_model().objects.create_superuser(username='tabadmin', password='x'))
         self.brgy = Barangay.objects.create(name='Agol')
-        self.youth = self.make('Youth', date(2012, 1, 10), 'PENDING')      # 16 on election day: SK
+        self.youth = self.make('Youth', date(2012, 1, 10), 'PENDING')      # 16 "today": SK
         self.adult = self.make('Adult', date(1999, 1, 10), 'APPROVED')     # regular
         self.senior = self.make('Senior', date(1960, 1, 10), 'APPROVED')   # regular
         ApplicantTransferRequest.objects.create(applicant=self.youth, current_brgy=self.brgy, new_brgy=self.brgy,
@@ -80,6 +82,6 @@ class VoterTabTests(TestCase):
         self.assertContains(response, 'application_type=TRANSFER&amp;voter=sk')
 
     def test_turning_18_moves_an_applicant_to_regular(self):
-        with self.settings(VOTER_ELECTION_DATE="2031-05-08"):              # the youth is 19 by then
+        with patch('Applicants.eligibility.today', new=lambda: date(2031, 5, 8)):  # the youth is 19 by then
             response = self.client.get(reverse('admin-applications'), {'voter': 'sk'})
             self.assertEqual(len(response.context['page_obj']), 0)

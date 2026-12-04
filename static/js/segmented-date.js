@@ -86,7 +86,9 @@
           eligibility.classList.add('is-ineligible');
         } else {
           const category = age < 18 ? 'SK age requirement met' : age <= 30 ? 'Regular voter and SK age requirements met' : 'Regular voter age requirement met';
-          const sk = age < 18 && original.form?.id === 'registrationForm' ? ' This will be an SK Registration.' : '';
+          const now = new Date();
+          const ageToday = now.getFullYear() - by - ((now.getMonth() + 1 < bm || (now.getMonth() + 1 === bm && now.getDate() < bd)) ? 1 : 0);
+          const sk = ageToday >= 15 && ageToday <= 17 && original.form?.id === 'registrationForm' ? ' This will be an SK Registration.' : '';
           eligibility.textContent = `Age ${age} on ${label}: ${category}.${sk}`;
         }
       }

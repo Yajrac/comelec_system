@@ -1,5 +1,6 @@
 """SK Registration: a New Registration of someone 15-17 on election day (computed from the birthdate)."""
 from datetime import date
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase, override_settings
@@ -10,22 +11,26 @@ from Applicants.models import Applicant, ApplicantBiometric, Barangay
 from Applicants.status import registration_status
 
 ELECTION = "2028-05-08"
+# SK is decided by age today; tests use a fixed "today" so they never change with the calendar.
+TODAY = patch('Applicants.eligibility.today', new=lambda: date(2028, 5, 8))
 PAGES = dict(VOTER_ELECTION_DATE=ELECTION, PAGE_RATE_LIMIT_REQUESTS=0,
              STORAGES={'default': {'BACKEND': 'django.core.files.storage.InMemoryStorage'},
                        'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}})
 
 
+@TODAY
 @override_settings(VOTER_ELECTION_DATE=ELECTION)
 class SkRuleTests(SimpleTestCase):
-    def test_age_on_election_day(self):
-        self.assertTrue(is_sk(date(2013, 5, 8)))       # turns 15 on election day
+    def test_age_today(self):
+        self.assertTrue(is_sk(date(2013, 5, 8)))       # turns 15 today
         self.assertFalse(is_sk(date(2013, 5, 9)))      # still 14
-        self.assertTrue(is_sk(date(2010, 5, 9)))       # 17, turns 18 the day after
-        self.assertFalse(is_sk(date(2010, 5, 8)))      # turns 18 on election day: regular
+        self.assertTrue(is_sk(date(2010, 5, 9)))       # 17, turns 18 tomorrow
+        self.assertFalse(is_sk(date(2010, 5, 8)))      # turns 18 today: regular
         self.assertFalse(is_sk(date(1990, 1, 1)))
         self.assertFalse(is_sk(None))
 
 
+@TODAY
 @override_settings(**PAGES)
 class SkPagesTests(TestCase):
     def setUp(self):
@@ -89,6 +94,7 @@ class SkPagesTests(TestCase):
         self.assertIn('id="applicationTypeBadge"', html)
 
 
+@TODAY
 @override_settings(**PAGES)
 class SkDashboardTests(TestCase):
     def test_dashboard_card_counts_sk_and_links_to_the_filter(self):
@@ -101,3 +107,20 @@ class SkDashboardTests(TestCase):
         self.assertEqual(response.context['sk_registrations'], 2)
         self.assertContains(response, 'SK Registrations')
         self.assertContains(response, '?application_type=SK')
+
+
+@override_settings(VOTER_ELECTION_DATE="2028-11-13")
+class SkByAgeTodayTests(SimpleTestCase):
+    """The reported case: 17 when registering, 19 by the election, still listed as SK until 18."""
+
+    def test_seventeen_now_is_sk_even_if_eighteen_by_the_election(self):
+        born = date(2009, 11, 2)
+        with patch('Applicants.eligibility.today', new=lambda: date(2026, 12, 4)):
+            self.assertTrue(is_sk(born))
+        with patch('Applicants.eligibility.today', new=lambda: date(2027, 11, 2)):   # 18th birthday
+            self.assertFalse(is_sk(born))
+
+    def test_registration_still_needs_fifteen_by_election_day(self):
+        from Applicants.eligibility import age_eligibility
+        self.assertFalse(age_eligibility(date(2013, 12, 1))['eligible'])   # 14 on Nov 13, 2028
+        self.assertTrue(age_eligibility(date(2013, 11, 13))['eligible'])   # turns 15 that day

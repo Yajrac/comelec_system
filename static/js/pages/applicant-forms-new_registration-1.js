@@ -191,11 +191,10 @@ document.getElementById("phone").addEventListener("input", function () {
 /* SK REGISTRATION: 15-17 years old on election day */
 function applicationTypeLabel() {
     const input = document.getElementById("birthdate");
-    const election = input && input.dataset.electionDate;
-    if (!input || !input.value || !election) return "APPLICATION FOR NEW REGISTRATION";
-    const [ey, em, ed] = election.split("-").map(Number);
+    if (!input || !input.value) return "APPLICATION FOR NEW REGISTRATION";
+    const now = new Date();
     const [by, bm, bd] = input.value.split("-").map(Number);
-    const age = ey - by - ((em < bm || (em === bm && ed < bd)) ? 1 : 0);
+    const age = now.getFullYear() - by - ((now.getMonth() + 1 < bm || (now.getMonth() + 1 === bm && now.getDate() < bd)) ? 1 : 0);
     return age >= 15 && age <= 17 ? "APPLICATION FOR SK REGISTRATION" : "APPLICATION FOR NEW REGISTRATION";
 }
 
