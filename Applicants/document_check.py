@@ -4,6 +4,7 @@ The AI (Gemini) only *reads* the document: is it a valid ID / birth certificate,
 is it readable, and whose name is on it. Whether the name matches the form is
 decided here in Python, so the rules are predictable and testable.
 """
+import base64
 import hashlib
 import json
 import logging
@@ -62,8 +63,11 @@ class DocumentAIUnavailable(Exception):
     """The AI could not be asked (not configured, over the limit, network or API error)."""
 
 
+PROVIDERS = ("gemini", "openai")
+
+
 def ai_enabled():
-    return settings.DOCUMENT_AI_PROVIDER == "gemini"
+    return settings.DOCUMENT_AI_PROVIDER in PROVIDERS
 
 
 # ---------------------------------------------------------------- names
@@ -145,8 +149,6 @@ def ask_gemini(data, mime_type):
     """Return the AI's reading of the document as a dict, or raise DocumentAIUnavailable."""
     if not settings.GEMINI_API_KEY:
         raise DocumentAIUnavailable("not configured")
-    if not _take_ai_slot():
-        raise DocumentAIUnavailable("busy")
     try:
         from google import genai
         from google.genai import types
@@ -166,6 +168,64 @@ def ask_gemini(data, mime_type):
         raise DocumentAIUnavailable("error") from error
     if not isinstance(result, dict):
         raise DocumentAIUnavailable("bad reply")
+    return _reading(result)
+
+
+def _configured(provider):
+    if provider == "gemini":
+        return bool(settings.GEMINI_API_KEY)
+    return bool(settings.OPENAI_API_KEY and settings.OPENAI_MODEL)
+
+
+def ask_openai(data, mime_type):
+    """Same reading from OpenAI (images and PDFs), or raise DocumentAIUnavailable."""
+    if not _configured("openai"):
+        raise DocumentAIUnavailable("not configured")
+    encoded = f"data:{mime_type};base64,{base64.b64encode(data).decode()}"
+    if mime_type == "application/pdf":
+        part = {"type": "file", "file": {"filename": "document.pdf", "file_data": encoded}}
+    else:
+        part = {"type": "image_url", "image_url": {"url": encoded}}
+    try:
+        from openai import OpenAI
+
+        # One attempt only, like Gemini: retries would keep the applicant waiting.
+        client = OpenAI(api_key=settings.OPENAI_API_KEY, timeout=settings.DOCUMENT_AI_TIMEOUT_SECONDS, max_retries=0)
+        response = client.chat.completions.create(
+            model=settings.OPENAI_MODEL,
+            response_format={"type": "json_object"},
+            messages=[{"role": "user", "content": [part, {"type": "text", "text": PROMPT}]}],
+        )
+        result = json.loads(response.choices[0].message.content or "")
+    except Exception as error:  # network, quota, bad JSON - never block the applicant
+        logger.error("Document AI (OpenAI) unavailable: %s", type(error).__name__)
+        raise DocumentAIUnavailable("error") from error
+    if not isinstance(result, dict):
+        raise DocumentAIUnavailable("bad reply")
+    return _reading(result)
+
+
+def ask_ai(data, mime_type):
+    """(reading, model name) from the chosen service; if it cannot answer, from the other one.
+
+    The per-minute ceiling is not bypassed: when it is reached ("busy") no service is asked.
+    """
+    if not _take_ai_slot():
+        raise DocumentAIUnavailable("busy")
+    first = settings.DOCUMENT_AI_PROVIDER if settings.DOCUMENT_AI_PROVIDER in PROVIDERS else "gemini"
+    second = "openai" if first == "gemini" else "gemini"
+    ask = {"gemini": (ask_gemini, lambda: settings.GEMINI_MODEL),
+           "openai": (ask_openai, lambda: f"openai:{settings.OPENAI_MODEL}")}
+    try:
+        return ask[first][0](data, mime_type), ask[first][1]()
+    except DocumentAIUnavailable as error:
+        if not _configured(second):
+            raise
+        logger.warning("Document AI: %s unavailable (%s); using %s", first, error, second)
+        return ask[second][0](data, mime_type), ask[second][1]()
+
+
+def _reading(result):
     return {
         "is_valid_document": result.get("is_valid_document") is True,
         "is_readable": result.get("is_readable") is True,
@@ -241,7 +301,7 @@ def check_document(uploaded, expected, application_type="", selected_type="", de
         try:
             if not mime_type or len(data) > MAX_FILE_SIZE:
                 raise DocumentAIUnavailable("unsupported file")
-            ai, model_name = ask_gemini(data, mime_type), settings.GEMINI_MODEL
+            ai, model_name = ask_ai(data, mime_type)
             ai = dict(ai, prompt_version=PROMPT_VERSION)
         except DocumentAIUnavailable as error:
             return DocumentCheck.objects.create(status="unavailable", reason=f"Automatic check {error}", **base)

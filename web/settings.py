@@ -221,6 +221,10 @@ VOTER_ELECTION_DATE = os.environ.get("VOTER_ELECTION_DATE", "2028-11-13")
 DOCUMENT_AI_PROVIDER = os.environ.get("DOCUMENT_AI_PROVIDER", "").strip().lower()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+# Backup reader: used when Gemini cannot answer (or first, with DOCUMENT_AI_PROVIDER=openai).
+# Off until both are set in .env; the model name comes from the OpenAI dashboard.
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "").strip()
 # Shared ceiling on AI calls (behind Nginx every visitor has the same address, so no per-IP limit yet).
 DOCUMENT_AI_MAX_PER_MINUTE = int(os.environ.get("DOCUMENT_AI_MAX_PER_MINUTE", "10"))
 # Keep well under Gunicorn's default 30-second worker timeout.
@@ -242,4 +246,5 @@ REQUIRE_ID_TYPE_AND_SELFIE = True
 if len(sys.argv) > 1 and sys.argv[1] == "test":
     REQUIRE_ID_TYPE_AND_SELFIE = False  # most tests post minimal forms; test_id_type_selfie turns it on
     DOCUMENT_AI_PROVIDER = ""  # tests never call the real AI; they mock it explicitly
+    OPENAI_API_KEY = ""
     FACE_MATCH_ENABLED = False
