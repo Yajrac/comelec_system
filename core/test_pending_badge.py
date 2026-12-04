@@ -120,3 +120,18 @@ class WalkInIsNotNewTests(TestCase):
             'valid_id_document': SimpleUploadedFile('id.pdf', b'%PDF-1.7 test', content_type='application/pdf')})
         self.assertEqual(response.status_code, 302, getattr(response, 'content', b'')[:300])
         self.assertIsNotNone(Applicant.objects.get().viewed_at)
+
+
+@override_settings(PAGE_RATE_LIMIT_REQUESTS=0,
+                   STORAGES={'default': {'BACKEND': 'django.core.files.storage.InMemoryStorage'},
+                             'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}})
+class SidebarLinkTests(TestCase):
+    def test_menu_links_are_plain_and_in_order(self):
+        self.client.force_login(get_user_model().objects.create_superuser(username='menuadmin', password='x'))
+        html = self.client.get(reverse('dashboard')).content.decode()
+        for name in ('dashboard', 'admin-applications', 'admin-applicants', 'admin-walk-in', 'admin-reports'):
+            self.assertIn(f'href="{reverse(name)}"', html, name)
+        self.assertNotIn('href=\\"', html)
+        self.assertLess(html.index(f'href="{reverse("admin-applications")}"'), html.index(f'href="{reverse("admin-applicants")}"'))
+        for url in (reverse('admin-applicants'), reverse('admin-applications')):
+            self.assertEqual(self.client.get(url).status_code, 200, url)

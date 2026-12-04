@@ -133,7 +133,7 @@
                 </a>
 
                 <a
-                    href=\"{% url 'admin-applicants' %}\"
+                    href="{% url 'admin-applicants' %}"
                     class="admin-nav-link {% if request.resolver_match.url_name == 'admin-applicants' or request.resolver_match.url_name == 'admin-applicant-detail' %}active{% endif %}"
                 >
 
@@ -375,7 +375,7 @@
                     </a>
 
                     <a
-                        href=\"{% url 'admin-applicants' %}\"
+                        href="{% url 'admin-applicants' %}"
                         class="admin-nav-link {% if request.resolver_match.url_name == 'admin-applicants' or request.resolver_match.url_name == 'admin-applicant-detail' %}active{% endif %}"
                     >
 
