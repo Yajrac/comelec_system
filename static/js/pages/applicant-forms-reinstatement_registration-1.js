@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const allowedExtensions = ["pdf", "jpg", "jpeg", "png"];
-    const maxFileSize = 5 * 1024 * 1024;
+    const maxFileSize = 10 * 1024 * 1024;
 
     fileInput.addEventListener("change", function () {
         const file = fileInput.files[0];
@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (file.size > maxFileSize) {
-            alert("The selected file exceeds the 5 MB limit.");
+            alert("The selected file exceeds the 10 MB limit.");
             fileInput.value = "";
             fileName.textContent = "No file selected.";
             return;
@@ -81,7 +81,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (file.size <= 0 || file.size > maxFileSize) {
                 event.preventDefault();
-                alert("Please select a non-empty ID document no larger than 5 MB.");
+                alert("Please select a non-empty ID document no larger than 10 MB.");
                 fileInput.focus();
                 return;
             }

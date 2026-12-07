@@ -46,3 +46,10 @@
 .application-row-new > td { background: #eef4ff !important; }
 .application-row-new > td:first-child { box-shadow: inset 3px 0 0 #073ba8; }
 .application-new-label { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: #073ba8; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .05em; vertical-align: middle; }
+
+/* Registration reference in the admin tables. */
+.reference-cell { display: inline-flex; align-items: center; gap: 4px; }
+.reference-cell code { color: #142b54; background: #f1f5fb; padding: 2px 6px; border-radius: 6px; font-size: 12px; }
+.reference-copy { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 1px solid #dce5f4; border-radius: 6px; background: #fff; color: #536b8d; cursor: pointer; }
+.reference-copy:hover { color: #073ba8; border-color: #b9c8e0; }
+.reference-copy:focus-visible { outline: 2px solid #073ba8; outline-offset: 1px; }

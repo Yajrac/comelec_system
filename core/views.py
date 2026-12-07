@@ -604,6 +604,7 @@ def admin_applications(request):
 
         if search:
             applicants = applicants.filter(
+                Q(registration_reference__icontains=search.replace(" ", "")) |
                 Q(lastname__icontains=search) |
                 Q(firstname__icontains=search) |
                 Q(middlename__icontains=search) |
@@ -669,6 +670,7 @@ def admin_applications(request):
 
         if search:
             update_requests = update_requests.filter(
+                Q(applicant__registration_reference__icontains=search.replace(" ", "")) |
                 Q(applicant__lastname__icontains=search) |
                 Q(applicant__firstname__icontains=search) |
                 Q(applicant__middlename__icontains=search) |
@@ -723,6 +725,7 @@ def admin_applications(request):
 
         if search:
             transfer_requests = transfer_requests.filter(
+                Q(applicant__registration_reference__icontains=search.replace(" ", "")) |
                 Q(applicant__lastname__icontains=search) |
                 Q(applicant__firstname__icontains=search) |
                 Q(applicant__middlename__icontains=search) |
@@ -775,6 +778,7 @@ def admin_applications(request):
 
         if search:
             reactivation_requests = reactivation_requests.filter(
+                Q(applicant__registration_reference__icontains=search.replace(" ", "")) |
                 Q(applicant__lastname__icontains=search) |
                 Q(applicant__firstname__icontains=search) |
                 Q(applicant__middlename__icontains=search) |
@@ -827,6 +831,7 @@ def admin_applications(request):
 
         if search:
             reinstatement_requests = reinstatement_requests.filter(
+                Q(applicant__registration_reference__icontains=search.replace(" ", "")) |
                 Q(applicant__lastname__icontains=search) |
                 Q(applicant__firstname__icontains=search) |
                 Q(applicant__middlename__icontains=search) |
@@ -2615,6 +2620,7 @@ def admin_applicants(request):
     if search:
 
         applicants = applicants.filter(
+            Q(registration_reference__icontains=search.replace(" ", "")) |
             Q(lastname__icontains=search) |
             Q(firstname__icontains=search) |
             Q(middlename__icontains=search)

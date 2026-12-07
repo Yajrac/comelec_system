@@ -1,6 +1,6 @@
 "use strict";
 
-const MAX_DOCUMENT_SIZE = 5 * 1024 * 1024;
+const MAX_DOCUMENT_SIZE = 10 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = [".pdf", ".jpg", ".jpeg", ".png"];
 const reviewAttachmentUrls = new Map();
 
@@ -120,7 +120,7 @@ function validateDocument() {
     if (file.size > MAX_DOCUMENT_SIZE) {
         input.classList.add("is-invalid");
         error.textContent =
-            "The file exceeds 5 MB. Please select a smaller document.";
+            "The file exceeds 10 MB. Please select a smaller document.";
         error.style.display = "block";
         return false;
     }

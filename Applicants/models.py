@@ -200,6 +200,10 @@ class Applicant(ProfileDetails):
         blank=True,
     )
 
+    # Biometrics reminders already sent for the current visit window (cleared when a new window is set).
+    visit_reminder_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
+    visit_followup_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
+
     # Set when an offline-saved registration matched an existing name and birthdate on sync:
     # it is kept as PENDING for the office to review instead of being rejected.
     possible_duplicate_of = models.ForeignKey(

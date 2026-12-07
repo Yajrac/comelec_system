@@ -83,7 +83,7 @@
                                     name="search"
                                     id="applicationSearchInput"
                                     class="form-control"
-                                    placeholder="Name, email or phone"
+                                    placeholder="Name, email, phone or reference"
                                     value="{{ search }}"
                                 >
                                 </div>
@@ -284,6 +284,8 @@
                                 <th scope="col" class="ps-4 application-row-number">No.</th>
                                 <th>Applicant</th>
 
+                                <th>Reference</th>
+
                                 <th>Application</th>
 
                                 <th>Status</th>
@@ -333,6 +335,9 @@
                                         </div>
 
                                     </td>
+
+                                    <!-- REFERENCE -->
+                                    <td class="text-nowrap">{% include "components/reference_cell.html" with reference=application.applicant.registration_reference %}</td>
 
                                     <!-- APPLICATION TYPE -->
 
@@ -503,7 +508,7 @@
 
                                 <tr>
 
-                                    <td colspan="6" class="p-0">
+                                    <td colspan="7" class="p-0">
 
                                         <div class="application-empty">
 

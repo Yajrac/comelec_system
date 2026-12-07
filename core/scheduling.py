@@ -72,5 +72,8 @@ def assign_office_appointment(applicant):
     first, last = visit_window_from(timezone.localdate())
     applicant.office_visit_date = last
     applicant.office_visit_slot = None
-    applicant.save(update_fields=["office_visit_date", "office_visit_slot"])
+    # A new window gets its own reminders.
+    applicant.visit_reminder_sent_at = applicant.visit_followup_sent_at = None
+    applicant.save(update_fields=["office_visit_date", "office_visit_slot",
+                                  "visit_reminder_sent_at", "visit_followup_sent_at"])
     return first, last

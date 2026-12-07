@@ -104,8 +104,8 @@ def validate_inputs(data, files=None):
             except ValidationError as error:
                 errors[key] = error.messages[0]
             continue
-        if upload.size > 5 * 1024 * 1024:
-            errors[key] = "File must be 5 MB or smaller."
+        if upload.size > 10 * 1024 * 1024:
+            errors[key] = "File must be 10 MB or smaller."
         elif Path(upload.name).suffix.lower() not in {".pdf", ".png", ".jpg", ".jpeg"}:
             errors[key] = "Upload a PDF, PNG, or JPEG file."
         else:

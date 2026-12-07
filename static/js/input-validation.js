@@ -36,7 +36,7 @@
     if (key === 'reason' && value.length > 5000) return 'Use no more than 5,000 characters.';
     if (input.type === 'file' && input.files?.length) {
       const file = input.files[0];
-      if (file.size > 5 * 1024 * 1024) return 'File must be 5 MB or smaller.';
+      if (file.size > 10 * 1024 * 1024) return 'File must be 10 MB or smaller.';
       if (!/\.(pdf|png|jpe?g)$/i.test(file.name)) return 'Upload a PDF, PNG, or JPEG file.';
     }
     if (input.validity.badInput || input.validity.rangeUnderflow || input.validity.rangeOverflow || input.validity.patternMismatch) return 'Enter a valid value.';

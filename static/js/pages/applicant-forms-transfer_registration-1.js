@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const fileError = document.getElementById("valid-id-error");
 
     const allowedExtensions = ["pdf", "jpg", "jpeg", "png"];
-    const maxFileSize = 5 * 1024 * 1024;
+    const maxFileSize = 10 * 1024 * 1024;
 
     function validateIdFile() {
         if (!fileInput) {
@@ -61,12 +61,12 @@ document.addEventListener("DOMContentLoaded", function () {
         if (file.size > maxFileSize) {
             if (fileError) {
                 fileError.textContent =
-                    "The ID file must not exceed 5 MB.";
+                    "The ID file must not exceed 10 MB.";
             }
 
             if (fileStatus) {
                 fileStatus.classList.add("error");
-                fileStatus.textContent = "File exceeds the 5 MB limit.";
+                fileStatus.textContent = "File exceeds the 10 MB limit.";
             }
 
             return false;

@@ -24,7 +24,7 @@ from .models import Applicant, DocumentCheck
 logger = logging.getLogger(__name__)
 
 BLOCKING = {"invalid", "mismatch", "type_mismatch", "birthdate_mismatch", "sex_mismatch"}
-MAX_FILE_SIZE = 5 * 1024 * 1024
+MAX_FILE_SIZE = 10 * 1024 * 1024
 
 PROMPT = """You check documents uploaded to a Philippine voter registration form.
 Look only at the attached file and reply with one JSON object with exactly these keys:
@@ -389,7 +389,7 @@ def document_check_view(request):
         return JsonResponse({"status": "disabled"})
     uploaded = request.FILES.get("valid_id_document")
     if not uploaded or uploaded.size == 0 or uploaded.size > MAX_FILE_SIZE:
-        return JsonResponse({"status": "error", "message": "Choose a PDF, JPG or PNG file up to 5 MB."}, status=400)
+        return JsonResponse({"status": "error", "message": "Choose a PDF, JPG or PNG file up to 10 MB."}, status=400)
 
     applicant_id = request.POST.get("applicant_id", "").strip()
     use_record = applicant_id.isdigit() and not request.POST.get("lastname")

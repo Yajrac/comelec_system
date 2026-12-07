@@ -168,7 +168,7 @@
         const file = photo.files[0];
         let message = "";
         if (file && !/\.(jpe?g|png)$/i.test(file.name)) message = "Upload a JPG or PNG photo.";
-        else if (file && file.size > 5 * 1024 * 1024) message = "Photo must be 5 MB or smaller.";
+        else if (file && file.size > 10 * 1024 * 1024) message = "Photo must be 10 MB or smaller.";
         photo.setCustomValidity(message);
         error.textContent = message;
         preview.hidden = true;

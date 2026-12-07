@@ -31,7 +31,7 @@ def new_registration(request):
     barangays = Barangay.objects.all().order_by("name")
 
     template_name = "applicant/forms/new_registration.html"
-    max_file_size = 5 * 1024 * 1024
+    max_file_size = 10 * 1024 * 1024
 
     allowed_extensions = {".pdf", ".jpg", ".jpeg", ".png"}
 
@@ -268,7 +268,7 @@ def new_registration(request):
 
         if uploaded_document.size > max_file_size:
             return render_error(
-                "The uploaded document must not exceed 5 MB."
+                "The uploaded document must not exceed 10 MB."
             )
 
         extension = os.path.splitext(
@@ -766,7 +766,7 @@ def update_registration(request):
 
         if valid_id_document:
             allowed_extensions = {".pdf", ".jpg", ".jpeg", ".png"}
-            max_file_size = 5 * 1024 * 1024  # 5 MB
+            max_file_size = 10 * 1024 * 1024  # 10 MB
 
             file_extension = os.path.splitext(
                 valid_id_document.name
@@ -789,7 +789,7 @@ def update_registration(request):
             if valid_id_document.size > max_file_size:
                 return render_page(
                     applicant=applicant,
-                    error="The uploaded document must not exceed 5 MB.",
+                    error="The uploaded document must not exceed 10 MB.",
                     form_data=form_data,
                 )
 
@@ -1076,11 +1076,11 @@ def transfer_registration(request):
                     "Invalid ID file format. Upload a PDF, JPG, JPEG, or PNG file."
                 )
 
-            max_file_size = 5 * 1024 * 1024  # 5 MB
+            max_file_size = 10 * 1024 * 1024  # 10 MB
 
             if valid_id_document.size > max_file_size:
                 return show_error(
-                    "The uploaded valid ID must not exceed 5 MB."
+                    "The uploaded valid ID must not exceed 10 MB."
                 )
 
         # -----------------------------------------------------
@@ -1188,7 +1188,7 @@ def transfer_success(request, request_id):
 @validate_request(template="applicant/forms/reactivation_registration.html")
 def reactivate_registration(request):
     template_name = "applicant/forms/reactivation_registration.html"
-    max_file_size = 5 * 1024 * 1024  # 5 MB
+    max_file_size = 10 * 1024 * 1024  # 10 MB
 
     allowed_extensions = {
         ".pdf",
@@ -1339,7 +1339,7 @@ def reactivate_registration(request):
             if valid_id_document.size > max_file_size:
                 return render_page(
                     applicant=applicant,
-                    error="The valid ID file must not exceed 5 MB.",
+                    error="The valid ID file must not exceed 10 MB.",
                     form_data=request.POST,
                 )
 
@@ -1561,13 +1561,13 @@ def reinstate_registration(request):
                     "form_data": request.POST,
                 })
 
-            max_file_size = 5 * 1024 * 1024  # 5 MB
+            max_file_size = 10 * 1024 * 1024  # 10 MB
 
             if valid_id_document.size > max_file_size:
                 return render(request, template_name, {
                     "applicant": applicant,
                     "error": (
-                        "The ID document must not exceed 5 MB."
+                        "The ID document must not exceed 10 MB."
                     ),
                     "form_data": request.POST,
                 })

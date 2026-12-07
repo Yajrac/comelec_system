@@ -1,9 +1,10 @@
 <table class="table table-hover align-middle mb-0 applicant-history-table">
-    <thead class="table-light"><tr><th>Applicant</th><th>Barangay</th><th>Contact</th><th>Type of Application</th><th>Date Submitted</th><th>Status</th><th>Verification</th><th class="text-end">Action</th></tr></thead>
+    <thead class="table-light"><tr><th>Applicant</th><th>Reference</th><th>Barangay</th><th>Contact</th><th>Type of Application</th><th>Date Submitted</th><th>Status</th><th>Verification</th><th class="text-end">Action</th></tr></thead>
     <tbody>
         {% for item in history_rows %}
         <tr>
             <td class="history-applicant fw-semibold">{{ item.applicant }}</td>
+            <td class="text-nowrap">{% include "components/reference_cell.html" with reference=item.applicant.registration_reference %}</td>
             <td>{% if item.applicant.brgy %}{{ item.applicant.brgy.name }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
             <td class="text-nowrap">{{ item.applicant.phone }}</td>
             <td>{{ item.label }}</td>
@@ -34,6 +35,6 @@
                 </div>
             </td>
         </tr>
-        {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">No matching application history.</td></tr>{% endfor %}
+        {% empty %}<tr><td colspan="9" class="text-center text-muted py-4">No matching application history.</td></tr>{% endfor %}
     </tbody>
 </table>

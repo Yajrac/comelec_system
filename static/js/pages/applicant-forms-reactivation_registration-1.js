@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const submitButton = document.getElementById("submitReactivation");
 
     const allowedExtensions = ["pdf", "jpg", "jpeg", "png"];
-    const maxFileSize = 5 * 1024 * 1024;
+    const maxFileSize = 10 * 1024 * 1024;
 
     if (fileInput && filePreview) {
         fileInput.addEventListener("change", function () {
@@ -41,7 +41,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (file.size > maxFileSize) {
                 this.value = "";
-                alert("The valid ID file must not exceed 5 MB.");
+                alert("The valid ID file must not exceed 10 MB.");
                 return;
             }
 
@@ -84,7 +84,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 if (file.size <= 0 || file.size > maxFileSize) {
                     event.preventDefault();
-                    alert("Please select a non-empty ID file no larger than 5 MB.");
+                    alert("Please select a non-empty ID file no larger than 10 MB.");
                     fileInput.focus();
                     return;
                 }

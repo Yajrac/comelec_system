@@ -52,7 +52,7 @@
             rel="stylesheet"
             href="{% static 'css/admin-responsive.css' %}?v=minimal-white-smooth-20261031"
         >
-        <link rel="stylesheet" href="{% static 'css/admin-badges.css' %}?v=nav-badge-2">
+        <link rel="stylesheet" href="{% static 'css/admin-badges.css' %}?v=reference-1">
         <link rel="stylesheet" href="{% static 'css/admin-actions.css' %}">
         <link rel="stylesheet" href="{% static 'css/admin-logout.css' %}">
         <link rel="stylesheet" href="{% static 'css/scrollbars.css' %}">
@@ -554,5 +554,6 @@
         <script src="{% static 'js/admin-action-dialog.js' %}" defer></script>
         <script src="{% static 'js/template-actions.js' %}" defer></script>
         {% if pending_applications is not None %}<script src="{% static 'js/pending-badge.js' %}" defer></script>{% endif %}
+        <script src="{% static 'js/copy-reference.js' %}" defer></script>
     </body>
 </html>

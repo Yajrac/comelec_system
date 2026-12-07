@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const preview = document.getElementById("replacementDocumentPreview");
     let previewUrl;
     window.addEventListener("pagehide", () => { if (previewUrl) URL.revokeObjectURL(previewUrl); });
-    const MAX_FILE_SIZE = 5 * 1024 * 1024;
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
     const ALLOWED_EXTENSIONS = ["pdf", "jpg", "jpeg", "png"];
 
     if (fileInput) {
@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (file.size > MAX_FILE_SIZE) {
                 fileError.textContent =
-                    "The selected file exceeds the 5 MB limit. Please choose a smaller file.";
+                    "The selected file exceeds the 10 MB limit. Please choose a smaller file.";
                 fileInput.value = "";
                 return;
             }
@@ -85,7 +85,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (file.size === 0 || file.size > MAX_FILE_SIZE) {
                     event.preventDefault();
                     fileError.textContent =
-                        "The file must not be empty or larger than 5 MB.";
+                        "The file must not be empty or larger than 10 MB.";
                     fileInput.focus();
                     return;
                 }

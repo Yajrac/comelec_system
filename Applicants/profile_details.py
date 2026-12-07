@@ -17,8 +17,8 @@ def photo_upload_path(instance, filename):
 
 
 def validate_photo(upload):
-    if upload.size > 5 * 1024 * 1024:
-        raise ValidationError("Photo must be 5 MB or smaller.")
+    if upload.size > 10 * 1024 * 1024:
+        raise ValidationError("Photo must be 10 MB or smaller.")
     extension = Path(upload.name).suffix.lower()
     if extension not in {".jpg", ".jpeg", ".png"}:
         raise ValidationError("Upload a JPG or PNG photo.")
