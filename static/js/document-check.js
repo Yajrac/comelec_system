@@ -85,9 +85,9 @@
     }
     const buttons = [['Upload another file', 'upload', true], ['Retake photo', 'retake']];
     if (DETAILS.has(result.status) && canEdit) buttons.push(['Edit details', 'edit']);
-    if (result.status === 'birthdate_mismatch' || result.status === 'sex_mismatch') {
-      return render('mismatch', { title: result.status === 'birthdate_mismatch' ? 'Your birthdate does not match the document.'
-        : 'Your sex does not match the document.', message: result.message, details: detailsFor(result), buttons });
+    if (['middle_name_missing', 'birthdate_mismatch', 'sex_mismatch'].includes(result.status)) {
+      return render('mismatch', { title: { middle_name_missing: 'Please enter your middle name.',
+        birthdate_mismatch: 'Your birthdate does not match the document.' }[result.status] || 'Your sex does not match the document.', message: result.message, details: detailsFor(result), buttons });
     }
     if (result.status === 'type_mismatch') {
       return render('type_mismatch', { title: 'The document does not match the type you chose.', message: result.reason,
@@ -186,7 +186,8 @@
                      ['Retake photo', () => retake(input)]];
     if (result.status === 'type_mismatch') actions.unshift(['Change type', () => chooseType(form)]);
     if (DETAILS.has(result.status) && form.elements.namedItem('lastname')) {
-      actions.push(['Edit details', () => { window.backToForm?.(); form.elements.namedItem('lastname').focus(); }]);
+      const field = result.status === 'middle_name_missing' ? 'middlename' : 'lastname';
+      actions.push(['Edit details', () => { window.backToForm?.(); form.elements.namedItem(field).focus(); }]);
     }
     return actions;
   }
@@ -208,6 +209,7 @@
       case 'invalid': return showInline(form, 'invalid', `This document is not valid. ${result.reason || ''}`.trim(), fixActions(form, result));
       case 'mismatch': return showInline(form, 'mismatch',
         'This document is valid, but the name on it does not match the name you entered.', fixActions(form, result));
+      case 'middle_name_missing':
       case 'birthdate_mismatch':
       case 'sex_mismatch': return showInline(form, 'mismatch', result.message, fixActions(form, result));
       case 'type_mismatch': return showInline(form, 'type_mismatch', result.reason || 'The document does not match the type you chose.', fixActions(form, result));
@@ -220,7 +222,7 @@
 
   const ACCEPTED = new Set(['passed', 'unavailable', 'disabled', 'offline']);
   // Typed details that may not match the document; the applicant can fix them with "Edit details".
-  const DETAILS = new Set(['mismatch', 'birthdate_mismatch', 'sex_mismatch']);
+  const DETAILS = new Set(['mismatch', 'middle_name_missing', 'birthdate_mismatch', 'sex_mismatch']);
 
   /** Check on upload (and when the name changes); never blocks, only shows the result. */
   async function inlineCheck(form) {
@@ -263,7 +265,7 @@
       const action = await showResult(result, { canEdit: Boolean(form.elements.namedItem('lastname')) });
       if (action === 'upload') { input.value = ''; input.click(); }
       if (action === 'retake') retake(input);
-      if (action === 'edit') { window.backToForm?.(); form.elements.namedItem('lastname')?.focus(); }
+      if (action === 'edit') { window.backToForm?.(); form.elements.namedItem(result.status === 'middle_name_missing' ? 'middlename' : 'lastname')?.focus(); }
       if (action === 'type') chooseType(form);
       return false;
     } finally {
@@ -295,7 +297,7 @@
     }
     const message = result.status === 'mismatch'
       ? 'This document is valid, but the name on it does not match the name you entered.'
-      : ['birthdate_mismatch', 'sex_mismatch'].includes(result.status) ? result.message
+      : ['middle_name_missing', 'birthdate_mismatch', 'sex_mismatch'].includes(result.status) ? result.message
       : result.status === 'type_mismatch' ? result.reason
       : `This document is not valid. ${result.reason || result.message || ''}`.trim();
     const state = ['mismatch', 'type_mismatch'].includes(result.status) ? result.status

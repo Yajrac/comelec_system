@@ -107,6 +107,9 @@ class SkDashboardTests(TestCase):
         self.assertEqual(response.context['sk_registrations'], 2)
         self.assertContains(response, 'SK Registrations')
         self.assertContains(response, '?application_type=SK')
+        self.assertEqual(response.context['regular_registrations'], 1)
+        self.assertContains(response, 'Regular Registrations')
+        self.assertContains(response, '?application_type=NEW')
 
 
 @override_settings(VOTER_ELECTION_DATE="2028-11-13")

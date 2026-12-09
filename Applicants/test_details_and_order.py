@@ -28,6 +28,17 @@ class DetailRuleTests(SimpleTestCase):
         self.assertEqual(evaluate(read(birth='1990-01-01'), EXPECTED, '', None)[0], 'passed')  # service request
         self.assertEqual(evaluate(dict(read(sex='MALE'), last_name='SANTOS'), EXPECTED, '', typed)[0], 'mismatch')
 
+    def test_middle_name_on_the_document_must_be_entered(self):
+        typed = {"birthdate": "2000-01-02", "sex": "FEMALE"}
+        blank = dict(EXPECTED, middle_name="")
+        self.assertEqual(evaluate(read(), blank, '', typed)[0], 'middle_name_missing')
+        self.assertEqual(evaluate(read(), dict(EXPECTED, middle_name=" . "), '', typed)[0], 'middle_name_missing')
+        self.assertEqual(evaluate(read(), EXPECTED, '', typed)[0], 'passed')
+        self.assertEqual(evaluate(read(), dict(EXPECTED, middle_name="P"), '', typed)[0], 'passed')    # initial
+        self.assertEqual(evaluate(dict(read(), middle_name=""), blank, '', typed)[0], 'passed')    # none on the ID
+        self.assertEqual(evaluate(read(), blank, '', None)[0], 'passed')    # service request: name from the record
+        self.assertEqual(evaluate(dict(read(), last_name='SANTOS'), blank, '', typed)[0], 'mismatch')
+
     def test_typed_details(self):
         self.assertEqual(details_from({"birthdate": "2000-01-02", "sex": "Female"}, "NEW"),
                          {"birthdate": "2000-01-02", "sex": "FEMALE"})
@@ -59,6 +70,18 @@ class DetailFlowTests(TestCase):
         self.assertNotIn('1999', str(body))
         self.assertEqual(self.client.post('/document-check/', self.form(birthdate='1999-12-31')).json()['status'], 'passed')
         self.assertEqual(ask.call_count, 1)  # the document is read once; the comparison is redone
+
+    @patch('Applicants.document_check.ask_gemini', return_value=read())
+    def test_missing_middle_name_is_reported_without_revealing_it(self, ask):
+        body = self.client.post('/document-check/', self.form(middlename='')).json()
+        self.assertEqual(body['status'], 'middle_name_missing')
+        self.assertIn('enter your middle name', body['message'])
+        self.assertNotIn('PALACIO', str(body).upper())
+        response = self.client.post('/api/new-registration/', self.form(middlename=''))
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('middle name', response.json()['error'])
+        self.assertFalse(Applicant.objects.exists())
+        self.assertEqual(self.client.post('/document-check/', self.form()).json()['status'], 'passed')
 
     @patch('Applicants.document_check.ask_gemini', return_value=read(sex='MALE'))
     def test_wrong_sex_blocks_the_submission(self, ask):

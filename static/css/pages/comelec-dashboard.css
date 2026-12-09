@@ -297,3 +297,7 @@
 
 /* SK Registrations card (peach: lavender is already Pending). */
 .dashboard-card-sk { --card-bg: #f5e1d1; --icon-bg: #ebcab0; --icon-color: #7a4a26; border-top: 3px solid #d3a17c !important; }
+/* Regular Registrations card (soft slate blue, next to SK). */
+.dashboard-card-regular { --card-bg: #dde4ee; --icon-bg: #c4d0e0; --icon-color: #34475e; border-top: 3px solid #8fa3bd !important; }
+/* Five cards in the second row fit on one line on wide screens. */
+@media (min-width: 1200px) { .dashboard-verification-summary > .col-12 { flex: 1 1 0; min-width: 0; } }

@@ -836,6 +836,7 @@ class DocumentCheck(models.Model):
         ("invalid", "Not a valid document"),
         ("mismatch", "Name does not match"),
         ("type_mismatch", "Type does not match"),
+        ("middle_name_missing", "Middle name not entered"),
         ("birthdate_mismatch", "Birthdate does not match"),
         ("sex_mismatch", "Sex does not match"),
         ("unavailable", "Not checked"),

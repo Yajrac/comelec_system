@@ -411,6 +411,7 @@ def admin_dashboard(request):
             # Verification
             "biometrics_pending": biometrics_pending,
             "fully_verified": fully_verified,
+            "regular_registrations": Applicant.objects.exclude(sk_filter()).count(),
             "sk_registrations": Applicant.objects.filter(sk_filter()).count(),
 
             # Recent applications

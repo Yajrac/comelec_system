@@ -23,7 +23,7 @@ from .models import Applicant, DocumentCheck
 
 logger = logging.getLogger(__name__)
 
-BLOCKING = {"invalid", "mismatch", "type_mismatch", "birthdate_mismatch", "sex_mismatch"}
+BLOCKING = {"invalid", "mismatch", "type_mismatch", "middle_name_missing", "birthdate_mismatch", "sex_mismatch"}
 MAX_FILE_SIZE = 10 * 1024 * 1024
 
 PROMPT = """You check documents uploaded to a Philippine voter registration form.
@@ -276,6 +276,9 @@ def evaluate(ai, expected, selected_type="", details=None):
     if expected is not None and not names_match(expected, ai):
         return "mismatch", "The name on the document does not match."
     if details:
+        # A typed name (New Registration): a middle name printed on the document must be entered too.
+        if expected is not None and _tokens(ai.get("middle_name")) and not _tokens(expected.get("middle_name")):
+            return "middle_name_missing", "The document shows a middle name, but none was entered."
         if details.get("birthdate") and ai.get("birth_date") and details["birthdate"] != ai["birth_date"]:
             return "birthdate_mismatch", "The birthdate on the document does not match."
         if details.get("sex") and ai.get("sex") and details["sex"] != ai["sex"]:
@@ -318,6 +321,8 @@ def message_for(check):
         return f"This document is not valid. {check.reason}".strip()
     if check.status == "type_mismatch":
         return check.reason
+    if check.status == "middle_name_missing":
+        return "Your document shows a middle name. Please enter your middle name exactly as it appears."
     if check.status == "birthdate_mismatch":
         return "The birthdate on your document does not match the birthdate you entered."
     if check.status == "sex_mismatch":
