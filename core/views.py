@@ -644,6 +644,7 @@ def admin_applications(request):
                 "applicant_name": str(applicant),
                 "type": "NEW",
                 "is_new": applicant.viewed_at is None,
+                "face_mismatch": applicant.face_mismatch_sms_at is not None and applicant.status in ("PENDING", "REVIEW"),
                 "has_time": applicant.submitted_at is not None,
                 "is_sk": applicant.is_sk,
                 "type_display": SK_REGISTRATION_LABEL if applicant.is_sk else APPLICATION_TYPE_LABELS["NEW"],

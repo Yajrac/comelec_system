@@ -204,6 +204,11 @@ class Applicant(ProfileDetails):
     visit_reminder_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
     visit_followup_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
 
+    # The officer found that the selfie does not match the ID and told the applicant by SMS (sent once).
+    face_mismatch_sms_at = models.DateTimeField(null=True, blank=True, editable=False)
+    face_mismatch_sms_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, editable=False,
+                                             on_delete=models.SET_NULL, related_name="+")
+
     # Set when an offline-saved registration matched an existing name and birthdate on sync:
     # it is kept as PENDING for the office to review instead of being rejected.
     possible_duplicate_of = models.ForeignKey(

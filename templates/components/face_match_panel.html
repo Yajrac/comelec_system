@@ -45,4 +45,22 @@
             {% endif %}
         </figure>
     </div>
+    {% for message in messages %}{% if "face-mismatch" in message.extra_tags %}
+        <div class="alert {% if message.level_tag == 'error' %}alert-danger{% elif message.level_tag == 'success' %}alert-success{% else %}alert-info{% endif %} py-2 px-3 mt-3 mb-0 small" role="status">{{ message }}</div>
+    {% endif %}{% endfor %}
+    {% if application.face_mismatch_sms_at %}
+        <p class="face-mismatch-sent mt-3 mb-0"><span class="badge bg-danger"><i class="bi bi-person-x me-1" aria-hidden="true"></i>Face does not match</span>
+            <small class="text-muted d-block mt-1">SMS sent on {{ application.face_mismatch_sms_at|date:"M j, Y g:i A" }}{% if application.face_mismatch_sms_by %} by {{ application.face_mismatch_sms_by.get_username }}{% endif %}. The applicant was asked to visit the office with their valid ID.</small></p>
+    {% elif application.status == "PENDING" or application.status == "REVIEW" %}
+        {% if application.phone %}
+            <form method="post" action="{% url 'admin-face-mismatch-sms' application.id %}" class="mt-3">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm"
+                        data-confirm-click="Send an SMS telling the applicant that their selfie does not match their ID?">
+                    <i class="bi bi-person-x me-1" aria-hidden="true"></i>Face does not match: send SMS
+                </button>
+                <small class="text-muted d-block mt-1">The application stays pending. The applicant is asked to visit the office with their valid ID.</small>
+            </form>
+        {% endif %}
+    {% endif %}
 </div>

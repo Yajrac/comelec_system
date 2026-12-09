@@ -4,6 +4,7 @@ from .receipts import acknowledgment_receipt, save_receipt_settings
 from .signature_pairing import create_pairing, claim_pairing, paired_request
 from .walk_in import walk_in
 from .deactivation import deactivate_applicant
+from .face_mismatch import face_mismatch_sms
 from .context_processors import pending_applications_count
 from .admin_security import change_admin_password, password_requirements
 
@@ -108,6 +109,8 @@ urlpatterns = [
         name="admin-applicant-detail"
     ),
     path("notifications/pending/", pending_applications_count, name="admin-pending-count"),
+    path("admin-applicants/<int:applicant_id>/face-mismatch-sms/", face_mismatch_sms,
+         name="admin-face-mismatch-sms"),
     path(
         "admin-applicants/<int:applicant_id>/deactivate/",
         deactivate_applicant,

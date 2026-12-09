@@ -320,7 +320,7 @@
 
                                             <div>
 
-                                                <div class="applicant-name">{{ application.applicant_name }}{% if application.is_new %} <span class="application-new-label" title="Not opened yet">NEW</span>{% endif %}</div>
+                                                <div class="applicant-name">{{ application.applicant_name }}{% if application.is_new %} <span class="application-new-label" title="Not opened yet">NEW</span>{% endif %}{% if application.face_mismatch %} <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle" title="The selfie does not match the ID; the applicant was told by SMS to visit the office">Face mismatch</span>{% endif %}</div>
 
                                                 {% if application.applicant.email %}
 
