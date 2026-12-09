@@ -27,8 +27,7 @@
   let darkTries = 0;
 
   const hasPhoto = () => Boolean(select.value) && !NO_PHOTO.has(select.value);
-  const documentName = () => (select.value === 'OTHER_GOVERNMENT' ? 'government-issued ID'
-    : select.selectedOptions[0]?.textContent.trim() || 'ID');
+  const documentName = () => select.selectedOptions[0]?.textContent.trim() || 'ID';
   const selfie = () => photo.files?.[0] || null;
   const documentFile = () => documentInput.files?.[0] || null;
   const officerVerified = () => form.querySelector('[name="officer_verified"]')?.checked;

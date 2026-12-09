@@ -50,7 +50,7 @@ class IdTypeAndSelfieTests(TestCase):
             self.assertIn('[data-awaiting-id-type] > .valid-id-type-field ~ *', html)
             self.assertIn('js/valid-id-type.js', html)
             self.assertIn('Choose type of document', html)
-            self.assertIn('>Other</option>', html)
+            self.assertNotIn('value="OTHER_GOVERNMENT"', html)   # "Other" was removed
             self.assertNotIn('Other government-issued ID', html)
 
     def test_document_type_is_required(self):
@@ -61,6 +61,34 @@ class IdTypeAndSelfieTests(TestCase):
     def test_unknown_document_type_is_rejected(self):
         self.client.post('/new-registration/', self.form(valid_id_type='STUDENT_ID'))
         self.assertFalse(Applicant.objects.exists())
+
+    def test_other_document_type_is_no_longer_accepted(self):
+        response = self.client.post('/new-registration/', self.form(valid_id_type='OTHER_GOVERNMENT'))
+        self.assertContains(response, 'Choose the type of document you are uploading.')
+        self.assertFalse(Applicant.objects.exists())
+
+    def test_older_applications_still_show_other(self):
+        applicant = Applicant(valid_id_type='OTHER_GOVERNMENT')
+        self.assertEqual(applicant.get_valid_id_type_display(), 'Other')
+
+    def test_service_requests_have_no_selfie(self):
+        from django.test import RequestFactory
+        from Applicants.validation import submission_requirements
+        for view, action in (('transfer_registration', 'submit_transfer'), ('update_registration', 'submit_update'),
+                             ('reactivate_registration', 'submit_reactivation'),
+                             ('reinstate_registration', 'submit_reinstatement')):
+            request = RequestFactory().post('/', {'action': action})
+            self.assertEqual(submission_requirements(view, request, request.POST), {}, view)
+        request = RequestFactory().post('/', {'valid_id_type': 'PHILSYS'})
+        self.assertIn('photo', submission_requirements('new_registration', request, request.POST))
+
+    def test_service_forms_do_not_show_the_selfie(self):
+        from django.template.loader import render_to_string
+        for name in ('transfer', 'reactivation', 'reinstatement', 'update'):
+            source = open(f'templates/applicant/forms/{name}_registration.html', encoding='utf-8').read()
+            self.assertNotIn('profile_fields.html', source, name)
+            self.assertIn('upload_helpers.html', source, name)
+        self.assertIn('js/image-compress.js', render_to_string('components/upload_helpers.html'))
 
     def test_selfie_is_required(self):
         response = self.client.post('/new-registration/', self.form(photo=None))

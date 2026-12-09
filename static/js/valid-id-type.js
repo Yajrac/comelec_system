@@ -2,7 +2,7 @@
  * and its label, tip and messages name that document ("Upload your IBP ID"). */
 (() => {
   // How each choice is named in sentences.
-  const sentenceName = option => (option.value === 'OTHER_GOVERNMENT' ? 'government-issued ID' : option.textContent.trim());
+  const sentenceName = option => option.textContent.trim();
 
   document.querySelectorAll('select[name="valid_id_type"]').forEach(select => {
     if (select.dataset.toggleReady) return;

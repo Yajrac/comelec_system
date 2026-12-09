@@ -37,7 +37,7 @@ class DocumentTypeWordingTests(TestCase):
     def test_label_tip_and_message_follow_the_type(self):
         script = self.script('valid-id-type.js')
         for text in ('Upload your ${name}', 'or take a photo of it.', 'Make sure your name is readable.',
-                     "'government-issued ID'", 'file.dataset.requiredMessage'):
+                     'file.dataset.requiredMessage'):
             self.assertIn(text, script)
         self.assertIn('Take a photo of your ${name}', self.script('document-camera.js'))
 

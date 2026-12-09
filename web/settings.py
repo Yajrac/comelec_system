@@ -242,7 +242,7 @@ FACE_MATCH_REJECT_DISTANCE = float(os.environ.get("FACE_MATCH_REJECT_DISTANCE", 
 FINGERPRINT_MIN_COVERAGE = int(os.environ.get("FINGERPRINT_MIN_COVERAGE", "60"))
 # After this many rejected captures of one thumb (last 30 minutes) the officer may accept the next one.
 FINGERPRINT_PARTIAL_TRIES = int(os.environ.get("FINGERPRINT_PARTIAL_TRIES", "3"))
-# New Registration and service requests must name the document type and include a selfie.
+# New Registration and service requests must name the document type; New Registration also needs a selfie.
 REQUIRE_ID_TYPE_AND_SELFIE = True
 if len(sys.argv) > 1 and sys.argv[1] == "test":
     REQUIRE_ID_TYPE_AND_SELFIE = False  # most tests post minimal forms; test_id_type_selfie turns it on

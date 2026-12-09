@@ -18,8 +18,10 @@ def coded(code, **extra):
 
 class TypeRuleTests(SimpleTestCase):
     def test_prompt_lists_every_code(self):
-        for code in ('PHILSYS', 'SSS_GSIS_UMID', 'PSA_BIRTH_CERTIFICATE', 'OTHER_GOVERNMENT'):
+        for code in ('PHILSYS', 'SSS_GSIS_UMID', 'PSA_BIRTH_CERTIFICATE'):
             self.assertIn(code, PROMPT)
+        self.assertNotIn('OTHER_GOVERNMENT', PROMPT)          # "Other" was removed
+        self.assertIn('any other ID or document not on this list', PROMPT)
 
     def test_rules(self):
         self.assertEqual(evaluate(coded('POSTAL'), EXPECTED, 'POSTAL')[0], 'passed')
@@ -29,9 +31,6 @@ class TypeRuleTests(SimpleTestCase):
         self.assertEqual(evaluate(coded(''), EXPECTED, 'POSTAL')[0], 'passed')          # unsure: officer reviews
         self.assertEqual(evaluate(reading(), EXPECTED, 'POSTAL')[0], 'passed')          # old reading, no code
         self.assertEqual(evaluate(coded('POSTAL'), EXPECTED, '')[0], 'passed')          # no type chosen (old app)
-        self.assertEqual(evaluate(coded('POSTAL'), EXPECTED, 'OTHER_GOVERNMENT')[0], 'type_mismatch')
-        self.assertEqual(evaluate(coded('OTHER_GOVERNMENT'), EXPECTED, 'OTHER_GOVERNMENT')[0], 'passed')
-        self.assertIn('another government ID', evaluate(coded('OTHER_GOVERNMENT'), EXPECTED, 'POSTAL')[1])
 
     def test_invalid_document_wins_over_type(self):
         self.assertEqual(evaluate(coded('POSTAL', valid=False), EXPECTED, 'PASSPORT')[0], 'invalid')

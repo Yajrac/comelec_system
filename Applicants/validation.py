@@ -119,7 +119,7 @@ def validate_inputs(data, files=None):
     return errors
 
 
-# Web submissions that must name the document type and include a selfie (view -> submit action).
+# Web submissions that must name the document type (view -> submit action); New Registration also needs a selfie.
 SUBMISSIONS = {
     "new_registration": None, "new_registration_api": None,
     "update_registration": "submit_update", "transfer_registration": "submit_transfer",
@@ -128,7 +128,7 @@ SUBMISSIONS = {
 
 
 def submission_requirements(view_name, request, data):
-    """Document type for every uploaded document, and a selfie on every web submission."""
+    """Document type for every uploaded document, and a selfie on a New Registration (action None)."""
     from django.conf import settings
     from .id_types import VALID_ID_CODES
     if view_name not in SUBMISSIONS or not getattr(settings, "REQUIRE_ID_TYPE_AND_SELFIE", True):
@@ -142,7 +142,7 @@ def submission_requirements(view_name, request, data):
     new_document = request.FILES.get("valid_id_document")
     if (new_document or action is None) and data.get("valid_id_type") not in VALID_ID_CODES:
         errors["valid_id_type"] = "Choose the type of document you are uploading."
-    if not request.FILES.get("photo"):
+    if action is None and not request.FILES.get("photo"):
         errors["photo"] = "Take a selfie before submitting."
     return errors
 
